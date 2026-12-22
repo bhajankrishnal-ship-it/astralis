@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASTRALIS — Deep Space &amp; Exoplanet Explorer</title>
+  <style>
+    :root {
+      --bg: #03050c;
+      --surface: rgba(12, 18, 36, 0.78);
+      --surface-2: rgba(20, 29, 56, 0.9);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.16);
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --emerald: #34d399;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+      overflow-x: hidden;
+    }
+    #stars {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .nebula {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 16% 18%, rgba(56, 189, 248, 0.18), transparent 40%),
+        radial-gradient(circle at 86% 24%, rgba(129, 140, 248, 0.18), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(251, 113, 133, 0.12), transparent 40%);
+    }
+    .container { width: min(1180px, 92%); margin: 0 auto; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(3, 5, 12, 0.78);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 68px;
+      gap: 1rem;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 900;
+      font-size: 1.18rem;
+      letter-spacing: 0.18em;
+    }
+    .brand-orbit {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--cyan);
+      position: relative;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.7);
+    }
+    .brand-orbit::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+      top: -3px;
+      right: 2px;
+    }
+    .brand span {
+      background: linear-gradient(90deg, var(--cyan), var(--indigo));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.35rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .nav-links a { color: var(--muted); text-decoration: none; }
+    .nav-links a:hover { color: #fff; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 520px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+      filter: brightness(0.55) contrast(1.08);
+    }
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(95deg, rgba(3, 5, 12, 0.94) 16%, rgba(3, 5, 12, 0.48) 58%, rgba(129, 140, 248, 0.18) 100%),
+        linear-gradient(to top, rgba(3, 5, 12, 0.95), transparent 34%);
+    }
+    .hero-inner {
+      position: relative;
+      padding: 4.5rem 0;
+      display: grid;
+      grid-template-columns: 1.4fr 0.85fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 10px var(--amber);
+      animation: twinkle 1.9s infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    h1 {
+      margin: 0 0 1rem;
+      font-size: clamp(2.5rem, 5.2vw, 4.2rem);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+    }
+    .grad {
+      background: linear-gradient(90deg, var(--cyan), var(--indigo), var(--amber));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero p {
+      max-width: 54ch;
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      margin: 0 0 1.8rem;
+    }
+    .hero-btns { display: flex; flex-wrap: wrap; gap: 0.85rem; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.76rem 1.48rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
+      color: #040711;
+      box-shadow: 0 10px 30px rgba(56, 189, 248, 0.35);
+    }
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(8px);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+    .telemetry {
+      display: grid;
+      gap: 0.9rem;
+    }
+    .tel-card {
+      background: rgba(6, 10, 22, 0.76);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-left: 3px solid var(--amber);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tel-card span {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #cbd5e1;
+    }
+    .tel-card strong {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--cyan);
+    }
+
+    /* Sections */
+    .section { padding: 3.9rem 0; border-top: 1px solid var(--border); }
+    .sec-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.35rem;
+    }
+    .section h2 {
+      margin: 0 0 0.4rem;
+      font-size: clamp(1.75rem, 3vw, 2.25rem);
+      font-weight: 900;
+    }
+    .sub { color: var(--muted); margin: 0 0 1.9rem; max-width: 65ch; }
+
+    /* Showcase Grid */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.35rem; }
+    .photo-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .photo-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--cyan);
+      box-shadow: 0 20px 44px rgba(56, 189, 248, 0.2);
+    }
+    .img-wrap { height: 220px; overflow: hidden; position: relative; }
+    .img-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.4s ease;
+    }
+    .photo-card:hover .img-wrap img { transform: scale(1.07); }
+    .badge {
+      position: absolute; top: 0.75rem; left: 0.75rem;
+      font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.22rem 0.65rem; border-radius: 999px;
+      background: rgba(3, 5, 12, 0.8); border: 1px solid rgba(255,255,255,0.2);
+      color: var(--amber);
+    }
+    .card-body { padding: 1.3rem; }
+    .card-body h3 { margin: 0 0 0.4rem; }
+    .card-body p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+
+    /* Exoplanet Explorer */
+    .filter-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.4rem; }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.42rem 0.98rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
+      border-color: transparent;
+      color: #040711;
+    }
+    .planet-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--indigo);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .planet-card h3 { margin: 0; font-size: 1.18rem; }
+    .p-type { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--emerald); }
+    .p-meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.45rem; font-size: 0.84rem; color: var(--muted); }
+    .p-meta strong { display: block; color: var(--text); }
+    .esi-track { height: 7px; background: rgba(255,255,255,0.09); border-radius: 999px; overflow: hidden; }
+    .esi-fill { height: 100%; background: linear-gradient(90deg, var(--emerald), var(--cyan)); }
+
+    /* Planetary Weight & Age Calculator */
+    .calc-panel {
+      background: linear-gradient(135deg, rgba(12, 18, 36, 0.92), rgba(24, 20, 52, 0.88));
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: var(--radius);
+      padding: 1.8rem;
+    }
+    .calc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      margin-bottom: 1.5rem;
+      align-items: flex-end;
+    }
+    .field { flex: 1 1 200px; }
+    label {
+      display: block; font-size: 0.74rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.35rem;
+    }
+    input {
+      width: 100%; padding: 0.68rem 0.9rem; border-radius: 10px;
+      background: #040711; border: 1px solid var(--border); color: #fff; font: inherit;
+    }
+    .worlds-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.95rem;
+    }
+    .world-box {
+      background: rgba(3, 5, 12, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+    }
+    .world-box .w-name { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--amber); }
+    .world-box strong { display: block; font-size: 1.45rem; color: var(--cyan); margin: 0.15rem 0; }
+    .world-box small { color: var(--muted); font-size: 0.8rem; }
+
+    /* Timeline */
+    .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .m-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--amber);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+    .m-year { font-size: 0.76rem; font-weight: 800; letter-spacing: 0.12em; color: var(--amber); }
+    .m-card h3 { margin: 0.35rem 0 0.4rem; font-size: 1.05rem; }
+    .m-card p { margin: 0; font-size: 0.86rem; color: var(--muted); }
+
+    /* Logbook */
+    .log-layout { display: grid; grid-template-columns: 1fr 1.1fr; gap: 1.4rem; align-items: start; }
+    .log-form {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.5rem; display: grid; gap: 0.9rem;
+    }
+    .log-list { display: grid; gap: 0.8rem; }
+    .log-entry {
+      background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--cyan);
+      border-radius: 12px; padding: 0.95rem 1.15rem;
+    }
+    .log-entry strong { color: var(--cyan); }
+    .log-entry p { margin: 0.25rem 0 0; font-size: 0.88rem; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: rgba(3, 5, 12, 0.88);
+      padding: 1.5rem 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+    .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+
+    @media (max-width: 940px) {
+      .hero-inner, .grid-3, .worlds-grid, .timeline, .log-layout { grid-template-columns: 1fr 1fr; }
+      .hero-inner, .log-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .grid-3, .worlds-grid, .timeline { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="nebula" aria-hidden="true"></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="brand-orbit" aria-hidden="true"></div>
+        <div>ASTR<span>ALIS</span></div>
+      </div>
+      <nav class="nav-links">
+        <a href="#discoveries">Discoveries</a>
+        <a href="#exoplanets">Exoplanets</a>
+        <a href="#calculator">Gravity Lab</a>
+        <a href="#missions">Missions</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <img src="assets/hero_space.jpg" alt="Night rocket launch arc over ocean under stars" class="hero-img" />
+    <div class="hero-scrim"></div>
+    <div class="container hero-inner">
+      <div>
+        <span class="kicker"><span class="dot"></span> Interactive Space Observatory</span>
+        <h1>EXPLORE BEYOND<br /><span class="grad">OUR HORIZON.</span></h1>
+        <p>Journey through confirmed exoplanets, upcoming lunar &amp; deep-space missions, and real-time planetary physics — an original web showcase by <strong>Bhajan Krishna L (CB.PS.I5DAS23118)</strong>.</p>
+        <div class="hero-btns">
+          <a href="#exoplanets" class="btn btn-primary">Explore Exoplanets</a>
+          <a href="#calculator" class="btn btn-glass">Launch Gravity Lab →</a>
+        </div>
+      </div>
+      <div class="telemetry" aria-label="Space telemetry facts">
+        <div class="tel-card"><span>Confirmed Exoplanets</span><strong>5,700+</strong></div>
+        <div class="tel-card"><span>Speed of Light</span><strong>299,792 km/s</strong></div>
+        <div class="tel-card"><span>Nearest Exoplanet</span><strong>4.24 ly</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="discoveries" class="section container">
+    <span class="sec-tag">01 // Visual Frontier</span>
+    <h2>Deep Space Frontiers</h2>
+    <p class="sub">Curated real astronomical and orbital photography from Unsplash &amp; NASA archives.</p>
+    <div class="grid-3">
+      <article class="photo-card">
+        <div class="img-wrap">
+          <img src="assets/milkyway.jpg" alt="Milky Way galactic core" />
+          <span class="badge">Galaxy</span>
+        </div>
+        <div class="card-body">
+          <h3>Our Galactic Neighborhood</h3>
+          <p>The Milky Way spans ~105,700 light-years and hosts an estimated 100–400 billion stars and planetary systems.</p>
+        </div>
+      </article>
+      <article class="photo-card">
+        <div class="img-wrap">
+          <img src="assets/mars_orbit.jpg" alt="Mars in deep space" />
+          <span class="badge">Planet #04</span>
+        </div>
+        <div class="card-body">
+          <h3>The Red Planet</h3>
+          <p>Home to Olympus Mons (3× Everest) and ancient riverbeds revealing Mars once carried flowing liquid water.</p>
+        </div>
+      </article>
+      <article class="photo-card">
+        <div class="img-wrap">
+          <img src="assets/astronaut.jpg" alt="NASA astronaut floating above Earth" />
+          <span class="badge">EVA</span>
+        </div>
+        <div class="card-body">
+          <h3>Human Orbital Exploration</h3>
+          <p>Untethered spacewalks demonstrate humanity's ability to navigate extreme vacuum just 400 km above Earth.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="exoplanets" class="section container">
+    <span class="sec-tag">02 // Catalog</span>
+    <h2>Exoplanet Observatory</h2>
+    <p class="sub">Filter fascinating worlds discovered outside our Solar System and compare their Earth Similarity Index (ESI).</p>
+    <div class="filter-row" role="group" aria-label="Filter exoplanets">
+      <button class="pill active" type="button" data-filter="all">All Worlds</button>
+      <button class="pill" type="button" data-filter="habitable">Habitable Zone</button>
+      <button class="pill" type="button" data-filter="superearth">Super-Earth</button>
+      <button class="pill" type="button" data-filter="extreme">Extreme</button>
+    </div>
+    <div id="planet-grid" class="grid-3"></div>
+  </section>
+
+  <section id="calculator" class="section container">
+    <span class="sec-tag">03 // Interactive Physics</span>
+    <h2>Planetary Weight &amp; Age Lab</h2>
+    <p class="sub">Enter your Earth weight and age to instantly calculate what you would weigh and how old you'd be across the Solar System.</p>
+    <div class="calc-panel">
+      <div class="calc-controls">
+        <div class="field">
+          <label for="earth-weight">Earth Weight (kg)</label>
+          <input id="earth-weight" type="number" min="1" max="500" value="65" />
+        </div>
+        <div class="field">
+          <label for="earth-age">Earth Age (years)</label>
+          <input id="earth-age" type="number" min="1" max="150" value="20" />
+        </div>
+      </div>
+      <div id="worlds-grid" class="worlds-grid"></div>
+    </div>
+  </section>
+
+  <section id="missions" class="section container">
+    <span class="sec-tag">04 // Roadmap</span>
+    <h2>Landmark Space Missions</h2>
+    <p class="sub">Major exploration milestones shaping the next decade of spaceflight.</p>
+    <div class="timeline">
+      <article class="m-card">
+        <span class="m-year">LUNAR ORBIT</span>
+        <h3>Artemis II &amp; III</h3>
+        <p>Returning astronauts around the Moon and targeting humanity's first crewed landing at the lunar South Pole.</p>
+      </article>
+      <article class="m-card">
+        <span class="m-year">JUPITER SYSTEM</span>
+        <h3>Europa Clipper</h3>
+        <p>Multiple flybys studying Jupiter's icy moon Europa to probe its vast subsurface ocean for habitability clues.</p>
+      </article>
+      <article class="m-card">
+        <span class="m-year">INDIA • LEO</span>
+        <h3>Gaganyaan</h3>
+        <p>ISRO's pioneering crewed orbital flight program demonstrating indigenous human spaceflight capability.</p>
+      </article>
+      <article class="m-card">
+        <span class="m-year">SATURN • TITAN</span>
+        <h3>Dragonfly Rotorcraft</h3>
+        <p>A nuclear-powered octocopter designed to fly across Saturn's haze-shrouded moon Titan sampling organic chemistry.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section container">
+    <span class="sec-tag">05 // Stargazer Log</span>
+    <h2>Log Your Observation</h2>
+    <p class="sub">Save your favorite planet or night-sky sighting — entries appear live and persist in your browser.</p>
+    <div class="log-layout">
+      <form id="log-form" class="log-form">
+        <div>
+          <label for="obs-name">Observer Name</label>
+          <input id="obs-name" type="text" placeholder="e.g., Bhajan" required />
+        </div>
+        <div>
+          <label for="obs-target">Target Planet / Object</label>
+          <input id="obs-target" type="text" placeholder="e.g., Saturn's Rings / Kepler-452b" required />
+        </div>
+        <div>
+          <label for="obs-note">Notes</label>
+          <input id="obs-note" type="text" placeholder="Clear sky view, fascinated by orbital resonance..." />
+        </div>
+        <button type="submit" class="btn btn-primary" style="justify-self: start;">Add to Log</button>
+      </form>
+      <div id="log-list" class="log-list"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container foot-row">
+      <span><strong>ASTRALIS</strong> · Created by Bhajan Krishna L (CB.PS.I5DAS23118)</span>
+      <span>Deep Space &amp; Exoplanet Explorer · Photography via Unsplash &amp; NASA</span>
+    </div>
+  </footer>
+
+  <script>
+    // Twinkling Starfield Canvas
+    const canvas = document.getElementById("stars");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+    function initStars() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: 140 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.4 + 0.3,
+        a: Math.random(),
+        d: (Math.random() - 0.5) * 0.018,
+      }));
+    }
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const s of stars) {
+        s.a += s.d;
+        if (s.a <= 0.1 || s.a >= 1) s.d *= -1;
+        ctx.fillStyle = `rgba(226, 232, 240, ${s.a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(drawStars);
+    }
+    window.addEventListener("resize", initStars);
+    initStars();
+    drawStars();
+
+    // Exoplanet Observatory
+    const EXOPLANETS = [
+      { name: "Proxima Centauri b", cat: "habitable", label: "Habitable Zone", dist: "4.24 ly", temp: "−39 °C", year: "11.2 days", esi: 87 },
+      { name: "TRAPPIST-1e", cat: "habitable", label: "Habitable Zone", dist: "40.7 ly", temp: "−22 °C", year: "6.1 days", esi: 95 },
+      { name: "Kepler-452b", cat: "superearth", label: "Super-Earth", dist: "1,800 ly", temp: "−8 °C", year: "384.8 days", esi: 83 },
+      { name: "LHS 1140 b", cat: "superearth", label: "Super-Earth", dist: "48.9 ly", temp: "−43 °C", year: "24.7 days", esi: 78 },
+      { name: "55 Cancri e", cat: "extreme", label: "Lava World", dist: "41 ly", temp: "2,400 °C", year: "17.7 hrs", esi: 22 },
+      { name: "HD 189733 b", cat: "extreme", label: "Glass Rain Giant", dist: "64.5 ly", temp: "930 °C", year: "2.2 days", esi: 16 },
+    ];
+    const pGrid = document.getElementById("planet-grid");
+    const pills = document.querySelectorAll(".pill");
+
+    function renderPlanets(filter = "all") {
+      pGrid.replaceChildren();
+      const list = filter === "all" ? EXOPLANETS : EXOPLANETS.filter((p) => p.cat === filter);
+      list.forEach((p) => {
+        const card = document.createElement("article");
+        card.className = "planet-card";
+        card.innerHTML = `
+          <span class="p-type">${p.label}</span>
+          <h3>${p.name}</h3>
+          <div class="p-meta">
+            <div>Distance<strong>${p.dist}</strong></div>
+            <div>Est. Temp<strong>${p.temp}</strong></div>
+            <div>Orbit Period<strong>${p.year}</strong></div>
+            <div>Earth Similarity<strong>${p.esi}%</strong></div>
+          </div>
+          <div class="esi-track"><div class="esi-fill" style="width:${p.esi}%"></div></div>
+        `;
+        pGrid.appendChild(card);
+      });
+    }
+    pills.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pills.forEach((b) => b.classList.toggle("active", b === btn));
+        renderPlanets(btn.dataset.filter);
+      });
+    });
+    renderPlanets();
+
+    // Planetary Weight & Age Calculator
+    const WORLDS = [
+      { name: "Moon", g: 0.165, yr: 0.0748 },
+      { name: "Mars", g: 0.38, yr: 1.881 },
+      { name: "Venus", g: 0.904, yr: 0.615 },
+      { name: "Jupiter", g: 2.528, yr: 11.86 },
+      { name: "Saturn", g: 1.065, yr: 29.45 },
+      { name: "Neptune", g: 1.14, yr: 164.8 },
+    ];
+    const wIn = document.getElementById("earth-weight");
+    const aIn = document.getElementById("earth-age");
+    const wGrid = document.getElementById("worlds-grid");
+    function updateWorlds() {
+      const w = Math.max(1, Number(wIn.value) || 65);
+      const a = Math.max(1, Number(aIn.value) || 20);
+      wGrid.replaceChildren();
+      WORLDS.forEach((p) => {
+        const box = document.createElement("div");
+        box.className = "world-box";
+        box.innerHTML = `
+          <div class="w-name">${p.name}</div>
+          <strong>${(w * p.g).toFixed(1)} kg</strong>
+          <small>${(a / p.yr).toFixed(2)} ${p.name} years</small>
+        `;
+        wGrid.appendChild(box);
+      });
+    }
+    wIn.addEventListener("input", updateWorlds);
+    aIn.addEventListener("input", updateWorlds);
+    updateWorlds();
+
+    // Stargazer Logbook
+    const DEFAULT_LOGS = [
+      { name: "Bhajan", target: "TRAPPIST-1e", note: "One of the strongest habitable-zone exoplanet candidates." },
+      { name: "System", target: "Europa Clipper", note: "Tracking Jupiter ocean-world flyby mission milestones." },
+    ];
+    const logList = document.getElementById("log-list");
+    const logs = JSON.parse(localStorage.getItem("astralis-logs") || "null") || DEFAULT_LOGS;
+
+    function renderLogs() {
+      logList.replaceChildren();
+      logs.forEach((item) => {
+        const el = document.createElement("div");
+        el.className = "log-entry";
+        const s = document.createElement("strong");
+        s.textContent = `${item.name} — ${item.target}`;
+        el.appendChild(s);
+        if (item.note) {
+          const p = document.createElement("p");
+          p.textContent = item.note;
+          el.appendChild(p);
+        }
+        logList.appendChild(el);
+      });
+    }
+    renderLogs();
+
+    document.getElementById("log-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("obs-name").value.trim();
+      const target = document.getElementById("obs-target").value.trim();
+      const note = document.getElementById("obs-note").value.trim();
+      if (!name || !target) return;
+      logs.unshift({ name, target, note });
+      localStorage.setItem("astralis-logs", JSON.stringify(logs.slice(0, 8)));
+      renderLogs();
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
